@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
     { icon: <Home />, label: 'Home', href: '/home' },
     { icon: <Calendar />, label: 'Bookings', href: '/booking' },
-    { icon: <User />, label: 'Profile', href: '/profile', active: true },
+    { icon: <User />, label: 'Profile', href: '/profile' },
     { icon: <HelpCircle />, label: 'Support', href: '/support' },
     { icon: <Wallet />, label: 'Wallet', href: '#' },
 ];
@@ -376,5 +376,3 @@ const PaymentForm = ({ vehicle }: { vehicle: Vehicle }) => {
         </div>
     )
 };
-
-    

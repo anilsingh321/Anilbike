@@ -1,4 +1,5 @@
 
+
 export type Vehicle = {
   id: string;
   name: string;
@@ -20,4 +21,21 @@ export const demoVehicles: Vehicle[] = [
     { id: '4', name: 'Bajaj Pulsar', tag: 'Sport', type: 'bike', imageUrl: 'https://picsum.photos/seed/bike2/800/600', imageHint: 'sport motorcycle', price: 110, rating: 4.3, reviews: 180, range: '35 km/L', features: ['Twin-Disc Brakes', 'Digital Console'] },
     { id: '5', name: 'TVS Jupiter', tag: 'Family', type: 'scooter', imageUrl: 'https://picsum.photos/seed/scooter2/800/600', imageHint: 'scooter family', price: 85, rating: 4.1, reviews: 210, range: '50 km/L', features: ['External Fuel Fill', 'Spacious Storage'] },
     { id: '6', name: 'Ola S1 Pro', tag: 'Featured', type: 'ev', imageUrl: 'https://picsum.photos/seed/ev2/800/600', imageHint: 'electric scooter modern', price: 160, rating: 4.7, reviews: 300, range: '180 km/charge', features: ['GPS Tracking', 'Large Touchscreen', 'Cruise Control'] },
+];
+
+
+export type Booking = {
+  id: string;
+  vehicleId: string;
+  vehicleName: string;
+  vehicleImage: string;
+  vehicleImageHint: string;
+  status: 'Confirmed' | 'Ongoing' | 'Completed' | 'Cancelled';
+};
+
+export const demoBookings: Booking[] = [
+    { id: '1234567890', vehicleId: '2', vehicleName: 'Honda Activa', vehicleImage: 'https://picsum.photos/seed/scooter1/200/200', vehicleImageHint: 'scooter city', status: 'Confirmed' },
+    { id: '9876543210', vehicleId: '3', vehicleName: 'EcoRide Pro', vehicleImage: 'https://picsum.photos/seed/ev1/200/200', vehicleImageHint: 'electric scooter', status: 'Ongoing' },
+    { id: '1122334455', vehicleId: '5', vehicleName: 'TVS Jupiter', vehicleImage: 'https://picsum.photos/seed/scooter2/200/200', vehicleImageHint: 'scooter family', status: 'Completed' },
+    { id: '5544332211', vehicleId: '1', vehicleName: 'Royal Enfield Classic', vehicleImage: 'https://picsum.photos/seed/bike1/200/200', vehicleImageHint: 'motorcycle classic', status: 'Cancelled' },
 ];

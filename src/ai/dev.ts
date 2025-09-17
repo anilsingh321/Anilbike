@@ -1,4 +1,5 @@
+
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/kyc-document-analysis.ts';
+// Intentionally empty. AI flows are not used in this version.

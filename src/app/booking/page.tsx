@@ -22,8 +22,8 @@ const navItems = [
 ];
 
 const statusStyles: { [key: string]: { dot: string, text: string } } = {
-  Confirmed: { dot: 'bg-green-500', text: 'text-green-500' },
-  Ongoing: { dot: 'bg-blue-500', text: 'text-blue-500' },
+  Approved: { dot: 'bg-green-500', text: 'text-green-500' },
+  'On Review': { dot: 'bg-blue-500', text: 'text-blue-500' },
   Completed: { dot: 'bg-gray-500', text: 'text-gray-500' },
   Cancelled: { dot: 'bg-red-500', text: 'text-red-500' },
 };
@@ -72,10 +72,10 @@ export default function BookingsPage() {
                 <TabsTrigger value="past">Past</TabsTrigger>
             </TabsList>
             <TabsContent value="current" className="mt-4 space-y-4">
-                <BookingList bookings={filterBookings(['Confirmed', 'Ongoing'])} />
+                <BookingList bookings={filterBookings(['On Review'])} />
             </TabsContent>
             <TabsContent value="upcoming" className="mt-4 space-y-4">
-                 <BookingList bookings={[]} />
+                 <BookingList bookings={filterBookings(['Approved'])} />
             </TabsContent>
             <TabsContent value="past" className="mt-4 space-y-4">
                 <BookingList bookings={filterBookings(['Completed', 'Cancelled'])} />
@@ -114,8 +114,8 @@ const BookingList = ({ bookings }: { bookings: Booking[] }) => {
         <div className="space-y-4">
             {bookings.map(booking => (
                 <Card key={booking.id} className="bg-card p-4 flex items-center justify-between transition-transform hover:scale-[1.02]">
-                    <div className="flex items-center gap-4">
-                         <div className="relative w-20 h-20 rounded-lg overflow-hidden">
+                    <div className="flex items-center gap-4 w-full">
+                         <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
                              <Image 
                                 src={booking.vehicleImage}
                                 alt={booking.vehicleName}
@@ -124,15 +124,15 @@ const BookingList = ({ bookings }: { bookings: Booking[] }) => {
                                 data-ai-hint={booking.vehicleImageHint}
                              />
                         </div>
-                        <div>
+                        <div className="flex-grow min-w-0">
                             <div className="flex items-center gap-2">
                                 <span className={`w-2 h-2 rounded-full ${statusStyles[booking.status]?.dot}`}></span>
                                 <p className={`font-semibold ${statusStyles[booking.status]?.text}`}>{booking.status}</p>
                             </div>
-                            <p className="text-sm text-muted-foreground">Booking ID: {booking.id}</p>
+                            <p className="text-sm text-muted-foreground truncate">Booking ID: {booking.id}</p>
                         </div>
                     </div>
-                    <ChevronRight className="text-muted-foreground"/>
+                    <ChevronRight className="text-muted-foreground flex-shrink-0"/>
                 </Card>
             ))}
         </div>

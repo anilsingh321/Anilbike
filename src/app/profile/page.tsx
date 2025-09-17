@@ -82,7 +82,7 @@ export default function ProfilePage() {
   };
   
   const userEmail = user?.email || 'user@example.com';
-  const userNameForAvatar = (displayName || user?.email?.split('@')[0] || 'U').charAt(0).toUpperCase();
+  const userNameForAvatar = (displayName || user?.email?.split('@')[0] || 'U')?.[0]?.toUpperCase() || 'U';
 
 
   if (loading) {

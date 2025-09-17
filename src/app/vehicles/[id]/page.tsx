@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -74,21 +73,21 @@ export default function VehicleDetailsPage() {
           />
         </div>
 
-        <div className="p-6 space-y-4 bg-card rounded-t-3xl -mt-6">
-            <h2 className="text-3xl font-bold font-headline">{vehicle.name}</h2>
-            <p className="text-muted-foreground">{vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)} | {vehicle.range}</p>
+        <div className="p-4 space-y-3 bg-card rounded-t-2xl -mt-6 relative">
+            <h2 className="text-2xl font-bold font-headline">{vehicle.name}</h2>
+            <p className="text-muted-foreground text-sm">{vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)} | {vehicle.range}</p>
             <div className="flex items-center gap-2">
                 <div className="flex items-center text-yellow-400">
                     {[...Array(Math.floor(vehicle.rating))].map((_, i) => <Star key={i} className="w-5 h-5 fill-current" />)}
                     {vehicle.rating % 1 !== 0 && <Star key="half" className="w-5 h-5" />}
                     {[...Array(5 - Math.ceil(vehicle.rating))].map((_, i) => <Star key={`empty-${i}`} className="w-5 h-5" />)}
                 </div>
-                <span className="font-semibold">{vehicle.rating}</span>
-                <span className="text-muted-foreground">({vehicle.reviews} reviews)</span>
+                <span className="font-semibold text-sm">{vehicle.rating}</span>
+                <span className="text-muted-foreground text-sm">({vehicle.reviews} reviews)</span>
             </div>
         </div>
         
-        <Tabs defaultValue="details" className="w-full px-6 py-4">
+        <Tabs defaultValue="details" className="w-full px-4 py-4">
             <TabsList>
                 <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
@@ -96,26 +95,26 @@ export default function VehicleDetailsPage() {
             <TabsContent value="details" className="mt-4 space-y-6">
                  <div>
                     <h3 className="text-lg font-semibold font-headline mb-3">Specifications</h3>
-                    <div className="space-y-2 text-sm">
+                    <div className="space-y-3 text-sm">
                         <div className="flex justify-between">
                             <span className="text-muted-foreground">Model</span>
-                            <span>{vehicle.name}</span>
+                            <span className="font-medium">{vehicle.name}</span>
                         </div>
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Type</span>
-                            <span>{vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)}</span>
+                            <span className="font-medium">{vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)}</span>
                         </div>
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Mileage</span>
-                            <span>{vehicle.range}</span>
+                            <span className="font-medium">{vehicle.range}</span>
                         </div>
                     </div>
                 </div>
                 <div>
                     <h3 className="text-lg font-semibold font-headline mb-3">Features</h3>
-                    <ul className="space-y-2">
+                    <ul className="space-y-3">
                         {vehicle.features.map(feature => (
-                            <li key={feature} className="flex items-center gap-2">
+                            <li key={feature} className="flex items-center gap-3">
                                 <CheckCircle className="w-5 h-5 text-primary" />
                                 <span>{feature}</span>
                             </li>
@@ -128,7 +127,7 @@ export default function VehicleDetailsPage() {
             </TabsContent>
         </Tabs>
         
-        <div className="p-6 fixed bottom-16 left-0 right-0 max-w-sm mx-auto bg-card">
+        <div className="p-4 fixed bottom-16 left-0 right-0 max-w-sm mx-auto bg-card border-t border-border">
             <Button size="lg" className="w-full" asChild>
                 <Link href={`/booking/${vehicle.id}`}>Book Now (<IndianRupee className="inline h-4 w-4" />{vehicle.price}/day)</Link>
             </Button>

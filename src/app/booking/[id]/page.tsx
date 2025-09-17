@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useForm, FormProvider, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Calendar as CalendarIcon, ChevronLeft, Home, Calendar, User, HelpCircle, Wallet, UploadCloud, File, X } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, Home, Calendar, User, HelpCircle, Wallet, UploadCloud, File, X, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -152,7 +152,7 @@ export default function BookingFormPage() {
         <ProgressIndicator currentStep={step} />
 
         <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
-        {step === 1 && <PersonalDetailsForm control={methods.control} />}
+        {step === 1 && <PersonalDetailsForm />}
         {step === 2 && (
             <KYCForm 
                 aadhaarFront={aadhaarFront}
@@ -162,7 +162,7 @@ export default function BookingFormPage() {
                 handleFileChange={handleFileChange}
             />
         )}
-        {step === 3 && <PaymentForm control={methods.control} vehicle={vehicle} />}
+        {step === 3 && <PaymentForm vehicle={vehicle} />}
 
         <div className="p-6 fixed bottom-16 left-0 right-0 max-w-sm mx-auto bg-card">
             <Button size="lg" className="w-full" type="submit">
@@ -216,7 +216,7 @@ const ProgressIndicator = ({ currentStep }: { currentStep: number }) => {
     );
 };
 
-const PersonalDetailsForm = ({ control }: { control: any }) => {
+const PersonalDetailsForm = () => {
     const { register, formState: { errors }, setValue, watch } = useFormContext<PersonalDetailsValues>();
     const pickupDate = watch('pickupDate');
 
@@ -333,7 +333,7 @@ const FileUploadBox = ({ id, label, file, onFileChange, onFileRemove }: { id: st
     )
 }
 
-const PaymentForm = ({ control, vehicle }: { control: any, vehicle: Vehicle }) => {
+const PaymentForm = ({ vehicle }: { vehicle: Vehicle }) => {
     const { register, formState: { errors } } = useFormContext<PaymentValues>();
     return (
         <div className="space-y-6">
@@ -376,9 +376,3 @@ const PaymentForm = ({ control, vehicle }: { control: any, vehicle: Vehicle }) =
         </div>
     )
 };
-
-const CheckCircle = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg fill="currentColor" viewBox="0 0 20 20" {...props}>
-        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-    </svg>
-);

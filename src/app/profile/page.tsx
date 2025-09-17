@@ -109,7 +109,7 @@ export default function ProfilePage() {
         <div className="flex flex-col items-center text-center space-y-2">
           <Avatar className="h-24 w-24 border-4 border-primary/50">
             <AvatarImage
-              src={`https://i.pravatar.cc/150?u=${user?.uid}`}
+              src={user?.photoURL || `https://i.pravatar.cc/150?u=${user?.uid}`}
               data-ai-hint="person face"
               alt={displayName}
             />

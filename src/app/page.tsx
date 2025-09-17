@@ -10,14 +10,27 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { WheelyLogo } from '@/components/ui/wheely-logo';
 import { auth } from '@/lib/firebase';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { useState } from 'react';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
+import { useState, useEffect } from 'react';
 
 export default function WelcomePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        router.push('/home');
+      } else {
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
 
   const handleSignUp = async () => {
     try {
@@ -38,6 +51,14 @@ export default function WelcomePage() {
       toast({ variant: 'destructive', title: 'Login failed', description: error.message });
     }
   };
+
+  if (loading) {
+    return (
+        <div className="flex items-center justify-center min-h-screen">
+          <p>Loading...</p>
+        </div>
+    );
+  }
 
 
   return (
@@ -114,5 +135,3 @@ export default function WelcomePage() {
     </div>
   );
 }
-
-    

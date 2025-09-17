@@ -65,19 +65,19 @@ export default function BookingsPage() {
       </header>
 
       <main className="flex-1 px-4 space-y-6 pb-24">
-         <Tabs defaultValue="current" className="w-full">
+         <Tabs defaultValue="on-review" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="current">Current</TabsTrigger>
-                <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-                <TabsTrigger value="past">Past</TabsTrigger>
+                <TabsTrigger value="on-review">On Review</TabsTrigger>
+                <TabsTrigger value="approved">Approved</TabsTrigger>
+                <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
-            <TabsContent value="current" className="mt-4 space-y-4">
+            <TabsContent value="on-review" className="mt-4 space-y-4">
                 <BookingList bookings={filterBookings(['On Review'])} />
             </TabsContent>
-            <TabsContent value="upcoming" className="mt-4 space-y-4">
+            <TabsContent value="approved" className="mt-4 space-y-4">
                  <BookingList bookings={filterBookings(['Approved'])} />
             </TabsContent>
-            <TabsContent value="past" className="mt-4 space-y-4">
+            <TabsContent value="history" className="mt-4 space-y-4">
                 <BookingList bookings={filterBookings(['Completed', 'Cancelled'])} />
             </TabsContent>
         </Tabs>
@@ -129,6 +129,7 @@ const BookingList = ({ bookings }: { bookings: Booking[] }) => {
                                 <span className={`w-2 h-2 rounded-full ${statusStyles[booking.status]?.dot}`}></span>
                                 <p className={`font-semibold ${statusStyles[booking.status]?.text}`}>{booking.status}</p>
                             </div>
+                            <p className="font-bold truncate">{booking.vehicleName}</p>
                             <p className="text-sm text-muted-foreground truncate">Booking ID: {booking.id}</p>
                         </div>
                     </div>

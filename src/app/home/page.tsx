@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Bike, Bell, User, Search, MapPin, SlidersHorizontal, IndianRupee, Star, Calendar, Home as HomeIcon, HelpCircle } from "lucide-react";
+import { Bike, Bell, User, Search, MapPin, SlidersHorizontal, IndianRupee, Star, Calendar, Home as HomeIcon, HelpCircle, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,9 +29,10 @@ const stats = [
 
 const navItems = [
     { icon: <HomeIcon />, label: 'Home', href: '/home', active: true },
-    { icon: <Calendar />, label: 'Booking', href: '/booking' },
+    { icon: <Calendar />, label: 'Bookings', href: '/booking' },
     { icon: <User />, label: 'Profile', href: '/profile' },
     { icon: <HelpCircle />, label: 'Support', href: '/support' },
+    { icon: <Wallet />, label: 'Wallet', href: '#' },
 ];
 
 
@@ -75,7 +76,7 @@ export default function HomePage() {
       <header className="bg-card text-primary-foreground p-6 pb-20 rounded-b-3xl">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold font-headline">Hello, {user?.email?.split('@')[0] || 'User'}!</h1>
+            <h1 className="text-3xl font-bold font-headline">Hello, {user?.displayName || user?.email?.split('@')[0] || 'User'}!</h1>
             <p className="text-sm opacity-90">Find your perfect ride</p>
           </div>
           <div className="flex items-center gap-2">
@@ -85,8 +86,8 @@ export default function HomePage() {
             </Button>
             <Link href="/profile">
               <Avatar>
-                <AvatarImage src={`https://i.pravatar.cc/150?u=${user?.uid}`} data-ai-hint="person face" />
-                <AvatarFallback>{(user?.email?.[0] || 'U').toUpperCase()}</AvatarFallback>
+                <AvatarImage src={user?.photoURL || `https://i.pravatar.cc/150?u=${user?.uid}`} data-ai-hint="person face" />
+                <AvatarFallback>{(user?.displayName?.[0] || user?.email?.[0] || 'U').toUpperCase()}</AvatarFallback>
               </Avatar>
             </Link>
           </div>
@@ -208,3 +209,4 @@ export default function HomePage() {
       </footer>
     </div>
   );
+}

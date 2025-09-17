@@ -17,15 +17,17 @@ import {
   Calendar,
   Home as HomeIcon,
   HelpCircle,
+  Wallet,
 } from 'lucide-react';
 import { onAuthStateChanged, User as FirebaseUser, updateProfile } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
 const navItems = [
   { icon: <HomeIcon />, label: 'Home', href: '/home' },
-  { icon: <Calendar />, label: 'Booking', href: '/booking' },
+  { icon: <Calendar />, label: 'Bookings', href: '/booking' },
   { icon: <User />, label: 'Profile', href: '/profile', active: true },
   { icon: <HelpCircle />, label: 'Support', href: '/support' },
+  { icon: <Wallet />, label: 'Wallet', href: '#' },
 ];
 
 export default function ProfilePage() {

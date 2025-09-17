@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { demoVehicles, Vehicle } from '@/lib/data';
-import { ChevronLeft, Star, CheckCircle, IndianRupee, Home, Calendar, User, HelpCircle } from 'lucide-react';
+import { ChevronLeft, Star, CheckCircle, IndianRupee, Home, Calendar, User, HelpCircle, Wallet } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -17,6 +17,7 @@ const navItems = [
     { icon: <Calendar />, label: 'Booking', href: '/booking' },
     { icon: <User />, label: 'Profile', href: '/profile' },
     { icon: <HelpCircle />, label: 'Support', href: '/support' },
+    { icon: <Wallet />, label: 'Wallet', href: '#' },
 ];
 
 export default function VehicleDetailsPage() {
@@ -67,8 +68,8 @@ export default function VehicleDetailsPage() {
           <Image
             src={vehicle.imageUrl}
             alt={vehicle.name}
-            layout="fill"
-            objectFit="cover"
+            fill
+            className="object-cover"
             data-ai-hint={vehicle.imageHint}
           />
         </div>
@@ -128,8 +129,8 @@ export default function VehicleDetailsPage() {
         </Tabs>
         
         <div className="p-6 fixed bottom-16 left-0 right-0 max-w-sm mx-auto bg-card">
-            <Button size="lg" className="w-full">
-                Book Now (<IndianRupee className="inline h-4 w-4" />{vehicle.price}/day)
+            <Button size="lg" className="w-full" asChild>
+                <Link href={`/booking/${vehicle.id}`}>Book Now (<IndianRupee className="inline h-4 w-4" />{vehicle.price}/day)</Link>
             </Button>
         </div>
 
@@ -143,7 +144,9 @@ export default function VehicleDetailsPage() {
                 className="flex flex-col h-auto p-1 items-center justify-center gap-1 text-muted-foreground data-[active=true]:text-primary"
                 data-active={router.pathname === item.href}
               >
-                {item.icon}
+                {React.cloneElement(item.icon, {
+                  className: router.pathname === item.href ? 'text-primary' : '',
+                })}
                 <span className="text-xs">{item.label}</span>
               </a>
             </Link>

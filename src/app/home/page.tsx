@@ -13,7 +13,7 @@ import { db } from '@/lib/firebase';
 import { ref, onValue } from 'firebase/database';
 
 type Vehicle = {
-  id: number;
+  id: string;
   name: string;
   tag: string;
   type: string;
@@ -68,7 +68,7 @@ export default function HomePage() {
   }, []);
 
   const filteredVehicles = allVehicles.filter(vehicle => {
-    const categoryMatch = activeCategory === 'All' || vehicle.type === activeCategory;
+    const categoryMatch = activeCategory === 'All' || vehicle.type.toLowerCase() === activeCategory.toLowerCase().slice(0, -1);
     const searchMatch = vehicle.name.toLowerCase().includes(searchTerm.toLowerCase());
     return categoryMatch && searchMatch;
   });
@@ -201,5 +201,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    

@@ -66,7 +66,7 @@ export default function BookingsPage() {
 
       <main className="flex-1 px-4 space-y-6 pb-24">
          <Tabs defaultValue="on-review" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-3 bg-card">
                 <TabsTrigger value="on-review">On Review</TabsTrigger>
                 <TabsTrigger value="approved">Approved</TabsTrigger>
                 <TabsTrigger value="history">History</TabsTrigger>
@@ -127,7 +127,7 @@ const BookingList = ({ bookings }: { bookings: Booking[] }) => {
                         <div className="flex-grow min-w-0">
                             <div className="flex items-center gap-2">
                                 <span className={`w-2 h-2 rounded-full ${statusStyles[booking.status]?.dot}`}></span>
-                                <p className={`font-semibold ${statusStyles[booking.status]?.text}`}>{booking.status}</p>
+                                <p className={`font-semibold text-sm ${statusStyles[booking.status]?.text}`}>{booking.status}</p>
                             </div>
                             <p className="font-bold truncate">{booking.vehicleName}</p>
                             <p className="text-sm text-muted-foreground truncate">Booking ID: {booking.id}</p>
@@ -139,3 +139,4 @@ const BookingList = ({ bookings }: { bookings: Booking[] }) => {
         </div>
     )
 }
+

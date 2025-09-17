@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -33,22 +32,26 @@ export default function WelcomePage() {
   }, [router]);
 
   const handleSignUp = async () => {
+    setLoading(true);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       toast({ title: 'Sign up successful!', description: 'Redirecting to home page...' });
-      router.push('/home');
+      // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Sign up failed', description: error.message });
+      setLoading(false);
     }
   };
 
   const handleLogIn = async () => {
+    setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       toast({ title: 'Login successful!', description: 'Redirecting to home page...' });
-      router.push('/home');
+      // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Login failed', description: error.message });
+      setLoading(false);
     }
   };
 

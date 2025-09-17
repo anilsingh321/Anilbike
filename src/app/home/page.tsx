@@ -2,6 +2,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Bike, Bell, User, Search, MapPin, SlidersHorizontal, IndianRupee, Star, Calendar, Home as HomeIcon, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { db } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { ref, onValue } from 'firebase/database';
 
 type Vehicle = {
@@ -45,27 +47,36 @@ export default function HomePage() {
   const [allVehicles, setAllVehicles] = useState<Vehicle[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
-    const vehiclesRef = ref(db, 'vehicles');
-    const unsubscribe = onValue(vehiclesRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        // Firebase returns an object, so we convert it to an array
-        const vehicleList = Object.keys(data).map(key => ({
-            id: key,
-            ...data[key]
-        }));
-        setAllVehicles(vehicleList);
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        const vehiclesRef = ref(db, 'vehicles');
+        const onValueChange = onValue(vehiclesRef, (snapshot) => {
+          const data = snapshot.val();
+          if (data) {
+            const vehicleList = Object.keys(data).map(key => ({
+                id: key,
+                ...data[key]
+            }));
+            setAllVehicles(vehicleList);
+          } else {
+            console.log("No data available in Firebase. You may need to upload it first.");
+          }
+          setLoading(false);
+        });
+        return () => onValueChange();
       } else {
-        // You might want to upload the initial data if the DB is empty
-        console.log("No data available in Firebase. You may need to upload it first.");
+        router.push('/');
       }
     });
 
-    // Cleanup subscription on unmount
     return () => unsubscribe();
-  }, []);
+  }, [router]);
 
   const filteredVehicles = allVehicles.filter(vehicle => {
     const categoryMatch = activeCategory === 'All' || vehicle.type.toLowerCase() === activeCategory.toLowerCase().slice(0, -1);
@@ -75,12 +86,20 @@ export default function HomePage() {
 
   const featuredVehicles = filteredVehicles.slice(0, 2);
 
+  if (loading) {
+    return (
+        <div className="flex items-center justify-center min-h-screen">
+          <p>Loading...</p>
+        </div>
+    );
+  }
+
   return (
     <div className="bg-background text-foreground min-h-screen font-body flex flex-col max-w-sm mx-auto">
       <header className="bg-primary text-primary-foreground p-6 pb-20 rounded-b-3xl">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold font-headline">Hello, John!</h1>
+            <h1 className="text-3xl font-bold font-headline">Hello, {user?.email?.split('@')[0] || 'User'}!</h1>
             <p className="text-sm opacity-90">Find your perfect ride</p>
           </div>
           <div className="flex items-center gap-2">

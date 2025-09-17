@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import {
   ChevronLeft,
-  Pencil,
   ShieldCheck,
   ChevronRight,
   User,
@@ -56,8 +55,9 @@ export default function ProfilePage() {
       try {
         await updateProfile(user, {
           displayName: displayName,
-          // Note: Updating phone number requires a more complex verification flow
         });
+        // You'll need a more complex flow for phone number updates, usually involving verification.
+        // For this demo, we'll just update the state.
         toast({ title: 'Profile updated successfully!' });
         setIsEditing(false);
       } catch (error: any) {
@@ -81,8 +81,8 @@ export default function ProfilePage() {
     setIsEditing(!isEditing);
   };
   
-  const userEmail = user?.email || 'ethan.carter@email.com';
-  const userNameForAvatar = displayName || user?.email?.split('@')[0] || 'U';
+  const userEmail = user?.email || 'user@example.com';
+  const userNameForAvatar = (displayName || user?.email?.split('@')[0] || 'U').charAt(0).toUpperCase();
 
 
   if (loading) {
@@ -108,9 +108,9 @@ export default function ProfilePage() {
             <AvatarImage
               src={`https://i.pravatar.cc/150?u=${user?.uid}`}
               data-ai-hint="person face"
-              alt={userNameForAvatar}
+              alt={displayName}
             />
-            <AvatarFallback>{userNameForAvatar.charAt(0)}</AvatarFallback>
+            <AvatarFallback>{userNameForAvatar}</AvatarFallback>
           </Avatar>
           <h2 className="text-2xl font-bold">{displayName}</h2>
           <p className="text-muted-foreground">{userEmail}</p>

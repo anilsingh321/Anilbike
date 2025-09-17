@@ -148,7 +148,7 @@ export default function BookingFormPage() {
         </h1>
       </header>
 
-      <main className="flex-1 px-4 space-y-6 pb-24">
+      <main className="flex-1 px-4 space-y-6 pb-40">
         <ProgressIndicator currentStep={step} />
 
         <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
@@ -376,3 +376,5 @@ const PaymentForm = ({ vehicle }: { vehicle: Vehicle }) => {
         </div>
     )
 };
+
+    

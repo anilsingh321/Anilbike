@@ -1,6 +1,6 @@
 
 'use client';
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Bike, Bell, User, Search, MapPin, SlidersHorizontal, IndianRupee, Star, Calendar, Home as HomeIcon, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,16 +8,18 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { WheelyLogo } from '@/components/ui/wheely-logo';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { db } from '@/lib/firebase';
+import { ref, onValue } from 'firebase/database';
 
-const allVehicles = [
-  { id: 1, name: "Mountain Bike", tag: "BIKE", type: "Bikes", imageUrl: "https://picsum.photos/seed/bike1/400/300", imageHint: "mountain bike" },
-  { id: 2, name: "Electric Scooter", tag: "EV", type: "Scooters", imageUrl: "https://picsum.photos/seed/scooter1/400/300", imageHint: "electric scooter" },
-  { id: 3, name: "City Cruiser", tag: "BIKE", type: "Bikes", imageUrl: "https://picsum.photos/seed/bike2/400/300", imageHint: "city bike" },
-  { id: 4, name: "Compact Scooter", tag: "SCOOTER", type: "Scooters", imageUrl: "https://picsum.photos/seed/scooter2/400/300", imageHint: "scooter" },
-  { id: 5, name: "Hybrid Bike", tag: "BIKE", type: "Bikes", imageUrl: "https://picsum.photos/seed/bike3/400/300", imageHint: "hybrid bike" },
-  { id: 6, name: "Foldable Scooter", tag: "EV", type: "Scooters", imageUrl: "https://picsum.photos/seed/scooter3/400/300", imageHint: "foldable scooter" },
-];
+type Vehicle = {
+  id: number;
+  name: string;
+  tag: string;
+  type: string;
+  imageUrl: string;
+  imageHint: string;
+};
 
 const categories = [
   { name: "All", icon: <Bike className="size-6" /> },
@@ -26,8 +28,8 @@ const categories = [
 ];
 
 const stats = [
-  { value: "8", label: "Available Now" },
-  { value: "3", label: "Top Rated" },
+  { value: "8", label: "Available Now", isPrice: false },
+  { value: "3", label: "Top Rated", isPrice: false },
   { value: "75", label: "Starting From", isPrice: true },
 ];
 
@@ -40,8 +42,30 @@ const navItems = [
 
 
 export default function HomePage() {
+  const [allVehicles, setAllVehicles] = useState<Vehicle[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    const vehiclesRef = ref(db, 'vehicles');
+    const unsubscribe = onValue(vehiclesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        // Firebase returns an object, so we convert it to an array
+        const vehicleList = Object.keys(data).map(key => ({
+            id: key,
+            ...data[key]
+        }));
+        setAllVehicles(vehicleList);
+      } else {
+        // You might want to upload the initial data if the DB is empty
+        console.log("No data available in Firebase. You may need to upload it first.");
+      }
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, []);
 
   const filteredVehicles = allVehicles.filter(vehicle => {
     const categoryMatch = activeCategory === 'All' || vehicle.type === activeCategory;
@@ -178,7 +202,4 @@ export default function HomePage() {
   );
 }
 
-// Dummy Avatar components for compilation
-const Avatar = ({ children, ...props }: { children: React.ReactNode, [key: string]: any }) => <div {...props}>{children}</div>
-const AvatarImage = (props: { [key: string]: any }) => <img {...props} className="rounded-full w-10 h-10" />
-const AvatarFallback = ({ children, ...props }: { children: React.ReactNode, [key: string]: any }) => <div {...props}>{children}</div>
+    

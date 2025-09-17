@@ -1,4 +1,3 @@
-
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -7,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 import {
   ChevronLeft,
   Pencil,
@@ -17,7 +18,7 @@ import {
   Home as HomeIcon,
   HelpCircle,
 } from 'lucide-react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged, User as FirebaseUser, updateProfile } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
 const navItems = [
@@ -30,25 +31,63 @@ const navItems = [
 export default function ProfilePage() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
+        setDisplayName(currentUser.displayName || currentUser.email?.split('@')[0] || '');
+        setPhoneNumber(currentUser.phoneNumber || '');
+      } else {
+        router.push('/');
       }
       setLoading(false);
     });
     return () => unsubscribe();
-  }, []);
+  }, [router]);
 
-  const userName = user?.displayName || user?.email?.split('@')[0] || 'Ethan Carter';
-  const userPhone = user?.phoneNumber || '+1-555-123-4567';
+  const handleSave = async () => {
+    if (user) {
+      try {
+        await updateProfile(user, {
+          displayName: displayName,
+          // Note: Updating phone number requires a more complex verification flow
+        });
+        toast({ title: 'Profile updated successfully!' });
+        setIsEditing(false);
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Update failed',
+          description: error.message,
+        });
+      }
+    }
+  };
+
+  const handleEditToggle = () => {
+    if (isEditing) {
+      // If cancelling, revert changes
+      if (user) {
+        setDisplayName(user.displayName || user.email?.split('@')[0] || '');
+        setPhoneNumber(user.phoneNumber || '');
+      }
+    }
+    setIsEditing(!isEditing);
+  };
+  
   const userEmail = user?.email || 'ethan.carter@email.com';
+  const userNameForAvatar = displayName || user?.email?.split('@')[0] || 'U';
+
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white">
+      <div className="flex items-center justify-center min-h-screen">
         <p>Loading...</p>
       </div>
     );
@@ -67,57 +106,69 @@ export default function ProfilePage() {
         <div className="flex flex-col items-center text-center space-y-2">
           <Avatar className="h-24 w-24 border-4 border-primary/50">
             <AvatarImage
-              src="https://picsum.photos/seed/ethan/100/100"
+              src={`https://i.pravatar.cc/150?u=${user?.uid}`}
               data-ai-hint="person face"
-              alt="Ethan Carter"
+              alt={userNameForAvatar}
             />
-            <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
+            <AvatarFallback>{userNameForAvatar.charAt(0)}</AvatarFallback>
           </Avatar>
-          <h2 className="text-2xl font-bold">{userName}</h2>
-          <p className="text-muted-foreground">{userPhone}</p>
+          <h2 className="text-2xl font-bold">{displayName}</h2>
+          <p className="text-muted-foreground">{userEmail}</p>
+        </div>
+        
+        <div className="flex justify-end gap-2">
+            {isEditing && (
+                 <Button variant="outline" onClick={() => setIsEditing(false)}>Cancel</Button>
+            )}
+             <Button onClick={isEditing ? handleSave : handleEditToggle}>
+                {isEditing ? 'Save' : 'Edit Profile'}
+             </Button>
         </div>
 
+
         <Card className="bg-card">
-          <CardContent className="p-0">
-            <h3 className="p-4 text-lg font-semibold">Personal Details</h3>
-            <div className="space-y-2 px-4 pb-4">
-              <div className="flex justify-between items-center py-2">
-                <div>
-                  <p className="text-sm text-muted-foreground">Name</p>
-                  <p>{userName}</p>
-                </div>
-                <Button variant="ghost" size="icon">
-                  <Pencil className="h-4 w-4" />
-                </Button>
+          <CardContent className="p-4">
+            <h3 className="text-lg font-semibold mb-4">Personal Details</h3>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Name</p>
+                {isEditing ? (
+                  <Input 
+                    value={displayName} 
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="bg-card"
+                  />
+                ) : (
+                  <p>{displayName}</p>
+                )}
               </div>
               <Separator />
-              <div className="flex justify-between items-center py-2">
-                <div>
-                  <p className="text-sm text-muted-foreground">Contact Number</p>
-                  <p>{userPhone}</p>
-                </div>
-                <Button variant="ghost" size="icon">
-                  <Pencil className="h-4 w-4" />
-                </Button>
+               <div>
+                <p className="text-sm text-muted-foreground mb-1">Contact Number</p>
+                 {isEditing ? (
+                  <Input 
+                    value={phoneNumber} 
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    placeholder="+1-555-123-4567"
+                    className="bg-card"
+                  />
+                ) : (
+                  <p>{phoneNumber || 'Not provided'}</p>
+                )}
               </div>
               <Separator />
-              <div className="flex justify-between items-center py-2">
-                <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <p>{userEmail}</p>
-                </div>
-                <Button variant="ghost" size="icon">
-                  <Pencil className="h-4 w-4" />
-                </Button>
+              <div>
+                <p className="text-sm text-muted-foreground">Email</p>
+                <p>{userEmail}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-card">
-          <CardContent className="p-0">
-            <h3 className="p-4 text-lg font-semibold">KYC Verification</h3>
-            <div className="space-y-2 px-4 pb-4">
+          <CardContent className="p-4">
+            <h3 className="text-lg font-semibold mb-4">KYC Verification</h3>
+            <div className="space-y-2">
               <div className="flex justify-between items-center py-2">
                 <p>KYC Status</p>
                 <div className="flex items-center gap-2 text-green-400">

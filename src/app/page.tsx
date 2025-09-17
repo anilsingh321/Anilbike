@@ -52,6 +52,7 @@ export default function WelcomePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(true);
+  const [authInProgress, setAuthInProgress] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -69,7 +70,7 @@ export default function WelcomePage() {
   }, [router]);
 
   const handleEmailPasswordAuth = async (isSignUp: boolean) => {
-    setLoading(true);
+    setAuthInProgress(true);
     try {
       if (isSignUp) {
         await createUserWithEmailAndPassword(auth, email, password);
@@ -81,12 +82,12 @@ export default function WelcomePage() {
       // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: isSignUp ? 'Sign up failed' : 'Login failed', description: error.message });
-      setLoading(false);
+      setAuthInProgress(false);
     }
   };
   
   const handleGoogleSignIn = async () => {
-    setLoading(true);
+    setAuthInProgress(true);
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
@@ -94,7 +95,7 @@ export default function WelcomePage() {
       // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Google sign-in failed', description: error.message });
-      setLoading(false);
+      setAuthInProgress(false);
     }
   };
 
@@ -164,8 +165,8 @@ export default function WelcomePage() {
         </Tabs>
         
         <div className="mt-6 space-y-4">
-            <Button onClick={() => handleEmailPasswordAuth(false)} size="lg" className="w-full text-lg h-12" disabled={!email || !password}>
-                Login
+            <Button onClick={() => handleEmailPasswordAuth(false)} size="lg" className="w-full text-lg h-12" disabled={!email || !password || authInProgress}>
+                {authInProgress ? 'Logging in...' : 'Login'}
             </Button>
 
             <div className="relative flex items-center justify-center text-sm my-6">
@@ -174,15 +175,15 @@ export default function WelcomePage() {
                 <div className="flex-grow border-t border-border"></div>
             </div>
 
-            <Button onClick={handleGoogleSignIn} size="lg" variant="outline" className="w-full text-base h-12 flex items-center gap-2">
+            <Button onClick={handleGoogleSignIn} size="lg" variant="outline" className="w-full text-base h-12 flex items-center gap-2" disabled={authInProgress}>
                 <GoogleIcon />
-                Continue with Google
+                {authInProgress ? 'Signing in...' : 'Continue with Google'}
             </Button>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
                 Don't have an account?{' '}
-                <Button variant="link" className="p-0 h-auto" onClick={() => handleEmailPasswordAuth(true)}>
-                    Sign up
+                <Button variant="link" className="p-0 h-auto" onClick={() => handleEmailPasswordAuth(true)} disabled={authInProgress}>
+                    {authInProgress ? 'Signing up...' : 'Sign up'}
                 </Button>
             </p>
         </div>

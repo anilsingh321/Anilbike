@@ -56,25 +56,27 @@ export default function HomePage() {
       if (currentUser) {
         setUser(currentUser);
         const vehiclesRef = ref(db, 'vehicles');
-        const onValueChange = onValue(vehiclesRef, (snapshot) => {
+        const valueListener = onValue(vehiclesRef, (snapshot) => {
           const data = snapshot.val();
-          if (data) {
-            const vehicleList = Object.keys(data).map(key => ({
-                id: key,
-                ...data[key]
-            }));
-            setAllVehicles(vehicleList);
-          } else {
-            console.log("No data available in Firebase. You may need to upload it first.");
-          }
+          const vehicleList = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
+          setAllVehicles(vehicleList);
+          setLoading(false);
+        }, (error) => {
+          console.error("Firebase read failed:", error);
           setLoading(false);
         });
-        return () => onValueChange();
+
+        // Cleanup function for onValue
+        return () => {
+          // In Firebase v9, onValue returns an unsubscribe function directly
+          valueListener();
+        };
       } else {
         router.push('/');
       }
     });
 
+    // Cleanup function for onAuthStateChanged
     return () => unsubscribe();
   }, [router]);
 

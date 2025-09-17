@@ -10,9 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { ref, onValue } from 'firebase/database';
 
 type Vehicle = {
   id: string;
@@ -21,12 +20,25 @@ type Vehicle = {
   type: string;
   imageUrl: string;
   imageHint: string;
+  price: number;
+  rating: number;
 };
+
+const demoVehicles: Vehicle[] = [
+    { id: '1', name: 'Royal Enfield Classic', tag: 'Popular', type: 'bike', imageUrl: 'https://picsum.photos/seed/bike1/400/300', imageHint: 'motorcycle classic', price: 120, rating: 4.5 },
+    { id: '2', name: 'Honda Activa', tag: 'Best Value', type: 'scooter', imageUrl: 'https://picsum.photos/seed/scooter1/400/300', imageHint: 'scooter city', price: 80, rating: 4.2 },
+    { id: '3', name: 'Ather 450X', tag: 'Eco-friendly', type: 'ev', imageUrl: 'https://picsum.photos/seed/ev1/400/300', imageHint: 'electric scooter', price: 150, rating: 4.8 },
+    { id: '4', name: 'Bajaj Pulsar', tag: 'Sport', type: 'bike', imageUrl: 'https://picsum.photos/seed/bike2/400/300', imageHint: 'sport motorcycle', price: 110, rating: 4.3 },
+    { id: '5', name: 'TVS Jupiter', tag: 'Family', type: 'scooter', imageUrl: 'https://picsum.photos/seed/scooter2/400/300', imageHint: 'scooter family', price: 85, rating: 4.1 },
+    { id: '6', name: 'Ola S1 Pro', tag: 'Featured', type: 'ev', imageUrl: 'https://picsum.photos/seed/ev2/400/300', imageHint: 'electric scooter modern', price: 160, rating: 4.7 },
+];
+
 
 const categories = [
   { name: "All", icon: <Bike className="size-6" /> },
   { name: "Bikes", icon: <Bike className="size-6" /> },
   { name: "Scooters", icon: <Bike className="size-6" /> },
+  { name: "EVs", icon: <Bike className="size-6" /> },
 ];
 
 const stats = [
@@ -44,7 +56,7 @@ const navItems = [
 
 
 export default function HomePage() {
-  const [allVehicles, setAllVehicles] = useState<Vehicle[]>([]);
+  const [allVehicles, setAllVehicles] = useState<Vehicle[]>(demoVehicles);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -55,28 +67,12 @@ export default function HomePage() {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        const vehiclesRef = ref(db, 'vehicles');
-        const valueListener = onValue(vehiclesRef, (snapshot) => {
-          const data = snapshot.val();
-          const vehicleList = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
-          setAllVehicles(vehicleList);
-          setLoading(false);
-        }, (error) => {
-          console.error("Firebase read failed:", error);
-          setLoading(false);
-        });
-
-        // Cleanup function for onValue
-        return () => {
-          // In Firebase v9, onValue returns an unsubscribe function directly
-          valueListener();
-        };
+        setLoading(false);
       } else {
         router.push('/');
       }
     });
 
-    // Cleanup function for onAuthStateChanged
     return () => unsubscribe();
   }, [router]);
 
@@ -85,8 +81,6 @@ export default function HomePage() {
     const searchMatch = vehicle.name.toLowerCase().includes(searchTerm.toLowerCase());
     return categoryMatch && searchMatch;
   });
-
-  const featuredVehicles = filteredVehicles.slice(0, 2);
 
   if (loading) {
     return (
@@ -143,17 +137,17 @@ export default function HomePage() {
 
         <div>
           <h2 className="text-xl font-bold font-headline mb-3">Categories</h2>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-4 gap-3">
             {categories.map((cat) => (
               <Card 
                 key={cat.name}
                 onClick={() => setActiveCategory(cat.name)}
-                className={`flex flex-col items-center justify-center p-4 aspect-square rounded-xl shadow-sm cursor-pointer transition-colors ${activeCategory === cat.name ? 'bg-primary text-primary-foreground' : 'bg-card'}`}
+                className={`flex flex-col items-center justify-center p-3 aspect-square rounded-xl shadow-sm cursor-pointer transition-colors ${activeCategory === cat.name ? 'bg-primary text-primary-foreground' : 'bg-card'}`}
               >
-                <div className={`p-3 rounded-lg mb-2 ${activeCategory === cat.name ? 'bg-white/20' : 'bg-secondary'}`}>
-                  {React.cloneElement(cat.icon, { className: `size-6 ${activeCategory === cat.name ? 'text-white' : ''}` })}
+                <div className={`p-2 rounded-lg mb-1 ${activeCategory === cat.name ? 'bg-white/20' : 'bg-secondary'}`}>
+                  {React.cloneElement(cat.icon, { className: `size-5 ${activeCategory === cat.name ? 'text-white' : ''}` })}
                 </div>
-                <p className="font-semibold text-sm">{cat.name}</p>
+                <p className="font-semibold text-xs text-center">{cat.name}</p>
               </Card>
             ))}
           </div>
@@ -178,26 +172,37 @@ export default function HomePage() {
                 <Button variant="link" className="text-primary">See All</Button>
             </div>
              {filteredVehicles.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4">
-                    {featuredVehicles.map(vehicle => (
-                        <Card key={vehicle.id} className="overflow-hidden rounded-xl shadow-sm">
-                            <div className="relative">
-                                 <Image 
-                                    src={vehicle.imageUrl} 
-                                    alt={vehicle.name} 
-                                    width={400} 
-                                    height={300} 
-                                    data-ai-hint={vehicle.imageHint}
-                                    className="w-full h-24 object-cover" 
-                                />
-                                <Badge className="absolute top-2 left-2">{vehicle.tag}</Badge>
-                                <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-8 w-8 bg-black/30 text-white hover:bg-black/50">
-                                    <Bike />
-                                </Button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {filteredVehicles.map(vehicle => (
+                        <Card key={vehicle.id} className="overflow-hidden rounded-xl shadow-sm w-full">
+                           <div className="flex items-center">
+                                <div className="relative w-1/3">
+                                     <Image 
+                                        src={vehicle.imageUrl} 
+                                        alt={vehicle.name} 
+                                        width={150} 
+                                        height={150} 
+                                        data-ai-hint={vehicle.imageHint}
+                                        className="w-full h-32 object-cover" 
+                                    />
+                                    <Badge variant="secondary" className="absolute top-2 left-2">{vehicle.tag}</Badge>
+                                </div>
+                                <CardContent className="p-4 w-2/3">
+                                    <p className="font-bold text-lg">{vehicle.name}</p>
+                                    <div className="flex items-center text-sm text-muted-foreground my-1">
+                                        <Star className="w-4 h-4 mr-1 fill-yellow-400 text-yellow-400"/> {vehicle.rating}
+                                        <span className="mx-2">|</span>
+                                        <span>{vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center mt-2">
+                                        <div>
+                                            <p className="text-lg font-bold"><IndianRupee className="inline h-4 w-4 -mt-1"/>{vehicle.price}</p>
+                                            <p className="text-xs text-muted-foreground">/ day</p>
+                                        </div>
+                                        <Button size="sm">Book Now</Button>
+                                    </div>
+                                </CardContent>
                             </div>
-                            <CardContent className="p-3">
-                                <p className="font-semibold">{vehicle.name}</p>
-                            </CardContent>
                         </Card>
                     ))}
                 </div>
@@ -221,4 +226,3 @@ export default function HomePage() {
       </footer>
     </div>
   );
-}

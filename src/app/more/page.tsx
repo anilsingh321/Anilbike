@@ -1,15 +1,15 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 
-export default function MorePage() {
+export default function SupportPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4 text-center">
-      <MoreHorizontal className="w-16 h-16 mb-4 text-primary" />
-      <h1 className="text-3xl font-bold font-headline mb-2">More Options</h1>
+      <HelpCircle className="w-16 h-16 mb-4 text-primary" />
+      <h1 className="text-3xl font-bold font-headline mb-2">Support</h1>
       <p className="text-muted-foreground mb-6">
-        This page will contain settings, help, and other options.
+        This page will contain FAQs, contact information, and other help resources.
       </p>
       <Button asChild>
         <Link href="/home">Back to Home</Link>
@@ -17,3 +17,4 @@ export default function MorePage() {
     </div>
   );
 }
+

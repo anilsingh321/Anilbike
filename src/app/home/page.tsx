@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Bike, Bell, User, Search, MapPin, SlidersHorizontal, IndianRupee, Star, Calendar, Home as HomeIcon, MoreHorizontal } from "lucide-react";
+import { Bike, Bell, User, Search, MapPin, SlidersHorizontal, IndianRupee, Star, Calendar, Home as HomeIcon, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,7 +51,7 @@ const navItems = [
     { icon: <HomeIcon />, label: 'Home', href: '/home', active: true },
     { icon: <Calendar />, label: 'Booking', href: '/booking' },
     { icon: <User />, label: 'Profile', href: '/profile' },
-    { icon: <MoreHorizontal />, label: 'More', href: '/more' },
+    { icon: <HelpCircle />, label: 'Support', href: '/support' },
 ];
 
 

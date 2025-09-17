@@ -5,6 +5,18 @@
       "description": "Avatar for the admin user",
       "imageUrl": "https://picsum.photos/seed/admin/32/32",
       "imageHint": "person face"
+    },
+    {
+      "id": "bike-mechanic",
+      "description": "A mechanic working on a bike",
+      "imageUrl": "https://picsum.photos/seed/bike1/400/300",
+      "imageHint": "bike mechanic"
+    },
+    {
+      "id": "ev-scooter",
+      "description": "An electric scooter",
+      "imageUrl": "https://picsum.photos/seed/bike2/400/300",
+      "imageHint": "electric scooter"
     }
   ]
 }

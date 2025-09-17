@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Wheely Admin',
-  description: 'Admin Dashboard for Wheely',
+  title: 'Wheely',
+  description: 'Find your perfect ride',
 };
 
 export default function RootLayout({

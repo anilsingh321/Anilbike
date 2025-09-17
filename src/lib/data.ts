@@ -1,0 +1,23 @@
+
+export type Vehicle = {
+  id: string;
+  name: string;
+  tag: string;
+  type: 'bike' | 'scooter' | 'ev';
+  imageUrl: string;
+  imageHint: string;
+  price: number;
+  rating: number;
+  reviews: number;
+  range: string;
+  features: string[];
+};
+
+export const demoVehicles: Vehicle[] = [
+    { id: '1', name: 'Royal Enfield Classic', tag: 'Popular', type: 'bike', imageUrl: 'https://picsum.photos/seed/bike1/800/600', imageHint: 'motorcycle classic', price: 120, rating: 4.5, reviews: 110, range: '25 km/L', features: ['ABS', 'Spoke Wheels'] },
+    { id: '2', name: 'Honda Activa', tag: 'Best Value', type: 'scooter', imageUrl: 'https://picsum.photos/seed/scooter1/800/600', imageHint: 'scooter city', price: 80, rating: 4.2, reviews: 250, range: '45 km/L', features: ['Combi Brake System', 'LED Headlamp'] },
+    { id: '3', name: 'EcoRide Pro', tag: 'Eco-friendly', type: 'ev', imageUrl: 'https://picsum.photos/seed/ev1/800/600', imageHint: 'electric scooter', price: 150, rating: 4.7, reviews: 125, range: '45 km/charge', features: ['GPS Tracking', 'Digital Display', 'Fast Charging'] },
+    { id: '4', name: 'Bajaj Pulsar', tag: 'Sport', type: 'bike', imageUrl: 'https://picsum.photos/seed/bike2/800/600', imageHint: 'sport motorcycle', price: 110, rating: 4.3, reviews: 180, range: '35 km/L', features: ['Twin-Disc Brakes', 'Digital Console'] },
+    { id: '5', name: 'TVS Jupiter', tag: 'Family', type: 'scooter', imageUrl: 'https://picsum.photos/seed/scooter2/800/600', imageHint: 'scooter family', price: 85, rating: 4.1, reviews: 210, range: '50 km/L', features: ['External Fuel Fill', 'Spacious Storage'] },
+    { id: '6', name: 'Ola S1 Pro', tag: 'Featured', type: 'ev', imageUrl: 'https://picsum.photos/seed/ev2/800/600', imageHint: 'electric scooter modern', price: 160, rating: 4.7, reviews: 300, range: '180 km/charge', features: ['GPS Tracking', 'Large Touchscreen', 'Cruise Control'] },
+];

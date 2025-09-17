@@ -1,0 +1,155 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter, useParams } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { demoVehicles, Vehicle } from '@/lib/data';
+import { ChevronLeft, Star, CheckCircle, IndianRupee, Home, Calendar, User, HelpCircle } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+
+const navItems = [
+    { icon: <Home />, label: 'Home', href: '/home' },
+    { icon: <Calendar />, label: 'Booking', href: '/booking' },
+    { icon: <User />, label: 'Profile', href: '/profile' },
+    { icon: <HelpCircle />, label: 'Support', href: '/support' },
+];
+
+export default function VehicleDetailsPage() {
+  const router = useRouter();
+  const params = useParams();
+  const { id } = params;
+
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        router.push('/');
+      } else {
+        setUser(currentUser);
+        const foundVehicle = demoVehicles.find(v => v.id === id);
+        if (foundVehicle) {
+          setVehicle(foundVehicle);
+        }
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [id, router]);
+
+  if (loading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
+
+  if (!vehicle) {
+    return <div className="flex items-center justify-center min-h-screen">Vehicle not found.</div>;
+  }
+
+  return (
+    <div className="bg-background text-foreground min-h-screen font-body flex flex-col max-w-sm mx-auto">
+      <header className="p-4 flex items-center gap-4 sticky top-0 bg-background z-10">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ChevronLeft />
+        </Button>
+        <h1 className="text-xl font-bold font-headline">Vehicle Details</h1>
+      </header>
+
+      <main className="flex-1 pb-24">
+        <div className="relative h-64">
+          <Image
+            src={vehicle.imageUrl}
+            alt={vehicle.name}
+            layout="fill"
+            objectFit="cover"
+            data-ai-hint={vehicle.imageHint}
+          />
+        </div>
+
+        <div className="p-6 space-y-4 bg-card rounded-t-3xl -mt-6">
+            <h2 className="text-3xl font-bold font-headline">{vehicle.name}</h2>
+            <p className="text-muted-foreground">{vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)} | {vehicle.range}</p>
+            <div className="flex items-center gap-2">
+                <div className="flex items-center text-yellow-400">
+                    {[...Array(Math.floor(vehicle.rating))].map((_, i) => <Star key={i} className="w-5 h-5 fill-current" />)}
+                    {vehicle.rating % 1 !== 0 && <Star key="half" className="w-5 h-5" />}
+                    {[...Array(5 - Math.ceil(vehicle.rating))].map((_, i) => <Star key={`empty-${i}`} className="w-5 h-5" />)}
+                </div>
+                <span className="font-semibold">{vehicle.rating}</span>
+                <span className="text-muted-foreground">({vehicle.reviews} reviews)</span>
+            </div>
+        </div>
+        
+        <Tabs defaultValue="details" className="w-full px-6 py-4">
+            <TabsList>
+                <TabsTrigger value="details">Details</TabsTrigger>
+                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+            </TabsList>
+            <TabsContent value="details" className="mt-4 space-y-6">
+                 <div>
+                    <h3 className="text-lg font-semibold font-headline mb-3">Specifications</h3>
+                    <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Model</span>
+                            <span>{vehicle.name}</span>
+                        </div>
+                         <div className="flex justify-between">
+                            <span className="text-muted-foreground">Type</span>
+                            <span>{vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)}</span>
+                        </div>
+                         <div className="flex justify-between">
+                            <span className="text-muted-foreground">Mileage</span>
+                            <span>{vehicle.range}</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 className="text-lg font-semibold font-headline mb-3">Features</h3>
+                    <ul className="space-y-2">
+                        {vehicle.features.map(feature => (
+                            <li key={feature} className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-primary" />
+                                <span>{feature}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </TabsContent>
+            <TabsContent value="reviews" className="mt-4">
+                <p className="text-muted-foreground text-center">No reviews yet.</p>
+            </TabsContent>
+        </Tabs>
+        
+        <div className="p-6 fixed bottom-16 left-0 right-0 max-w-sm mx-auto bg-card">
+            <Button size="lg" className="w-full">
+                Book Now (<IndianRupee className="inline h-4 w-4" />{vehicle.price}/day)
+            </Button>
+        </div>
+
+      </main>
+
+      <footer className="fixed bottom-0 left-0 right-0 bg-card border-t max-w-sm mx-auto">
+        <div className="flex justify-around items-center h-16">
+          {navItems.map((item) => (
+            <Link key={item.label} href={item.href} legacyBehavior>
+              <a
+                className="flex flex-col h-auto p-1 items-center justify-center gap-1 text-muted-foreground data-[active=true]:text-primary"
+                data-active={router.pathname === item.href}
+              >
+                {item.icon}
+                <span className="text-xs">{item.label}</span>
+              </a>
+            </Link>
+          ))}
+        </div>
+      </footer>
+    </div>
+  );
+}

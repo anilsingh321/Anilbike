@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -133,7 +134,7 @@ export default function WelcomePage() {
                   placeholder="Enter your email" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-secondary/50 border-border"
+                  className="bg-card border-border"
                 />
               </div>
               <div className="space-y-2 text-left relative">
@@ -144,7 +145,7 @@ export default function WelcomePage() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-secondary/50 border-border pr-10"
+                  className="bg-card border-border pr-10"
                 />
                 <Button 
                     variant="ghost" 

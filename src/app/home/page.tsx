@@ -12,27 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-
-type Vehicle = {
-  id: string;
-  name: string;
-  tag: string;
-  type: string;
-  imageUrl: string;
-  imageHint: string;
-  price: number;
-  rating: number;
-};
-
-const demoVehicles: Vehicle[] = [
-    { id: '1', name: 'Royal Enfield Classic', tag: 'Popular', type: 'bike', imageUrl: 'https://picsum.photos/seed/bike1/400/300', imageHint: 'motorcycle classic', price: 120, rating: 4.5 },
-    { id: '2', name: 'Honda Activa', tag: 'Best Value', type: 'scooter', imageUrl: 'https://picsum.photos/seed/scooter1/400/300', imageHint: 'scooter city', price: 80, rating: 4.2 },
-    { id: '3', name: 'Ather 450X', tag: 'Eco-friendly', type: 'ev', imageUrl: 'https://picsum.photos/seed/ev1/400/300', imageHint: 'electric scooter', price: 150, rating: 4.8 },
-    { id: '4', name: 'Bajaj Pulsar', tag: 'Sport', type: 'bike', imageUrl: 'https://picsum.photos/seed/bike2/400/300', imageHint: 'sport motorcycle', price: 110, rating: 4.3 },
-    { id: '5', name: 'TVS Jupiter', tag: 'Family', type: 'scooter', imageUrl: 'https://picsum.photos/seed/scooter2/400/300', imageHint: 'scooter family', price: 85, rating: 4.1 },
-    { id: '6', name: 'Ola S1 Pro', tag: 'Featured', type: 'ev', imageUrl: 'https://picsum.photos/seed/ev2/400/300', imageHint: 'electric scooter modern', price: 160, rating: 4.7 },
-];
-
+import { demoVehicles, Vehicle } from '@/lib/data';
 
 const categories = [
   { name: "All", icon: <Bike className="size-6" /> },
@@ -67,10 +47,10 @@ export default function HomePage() {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        setLoading(false);
       } else {
         router.push('/');
       }
+      setLoading(false);
     });
 
     return () => unsubscribe();
@@ -92,7 +72,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-background text-foreground min-h-screen font-body flex flex-col max-w-sm mx-auto">
-      <header className="bg-primary text-primary-foreground p-6 pb-20 rounded-b-3xl">
+      <header className="bg-card text-primary-foreground p-6 pb-20 rounded-b-3xl">
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold font-headline">Hello, {user?.email?.split('@')[0] || 'User'}!</h1>
@@ -105,8 +85,8 @@ export default function HomePage() {
             </Button>
             <Link href="/profile">
               <Avatar>
-                <AvatarImage src="https://picsum.photos/seed/user/40/40" data-ai-hint="person face" />
-                <AvatarFallback>JD</AvatarFallback>
+                <AvatarImage src={`https://i.pravatar.cc/150?u=${user?.uid}`} data-ai-hint="person face" />
+                <AvatarFallback>{(user?.email?.[0] || 'U').toUpperCase()}</AvatarFallback>
               </Avatar>
             </Link>
           </div>
@@ -118,7 +98,7 @@ export default function HomePage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input 
             placeholder="Search bikes, scooters, EVs..." 
-            className="pl-10 h-12 rounded-xl shadow-md"
+            className="pl-10 h-12 rounded-xl shadow-md bg-card"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -145,7 +125,7 @@ export default function HomePage() {
                 className={`flex flex-col items-center justify-center p-3 aspect-square rounded-xl shadow-sm cursor-pointer transition-colors ${activeCategory === cat.name ? 'bg-primary text-primary-foreground' : 'bg-card'}`}
               >
                 <div className={`p-2 rounded-lg mb-1 ${activeCategory === cat.name ? 'bg-white/20' : 'bg-secondary'}`}>
-                  {React.cloneElement(cat.icon, { className: `size-5 ${activeCategory === cat.name ? 'text-white' : ''}` })}
+                  {React.cloneElement(cat.icon, { className: `size-5 ${activeCategory === cat.name ? 'text-white' : 'text-primary'}` })}
                 </div>
                 <p className="font-semibold text-xs text-center">{cat.name}</p>
               </Card>
@@ -155,7 +135,7 @@ export default function HomePage() {
 
          <div className="grid grid-cols-3 gap-4">
             {stats.map((stat) => (
-              <Card key={stat.label} className="p-4 flex flex-col items-center justify-center rounded-xl shadow-sm">
+              <Card key={stat.label} className="p-4 flex flex-col items-center justify-center rounded-xl shadow-sm bg-card">
                 <div className="flex items-center">
                   {stat.isPrice && <IndianRupee className="h-5 w-5" />}
                   <p className="text-2xl font-bold">{stat.label === 'Available Now' ? filteredVehicles.length : stat.value}</p>
@@ -174,7 +154,7 @@ export default function HomePage() {
              {filteredVehicles.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {filteredVehicles.map(vehicle => (
-                        <Card key={vehicle.id} className="overflow-hidden rounded-xl shadow-sm w-full">
+                        <Card key={vehicle.id} className="overflow-hidden rounded-xl shadow-sm w-full bg-card">
                            <div className="flex items-center">
                                 <div className="relative w-1/3">
                                      <Image 
@@ -199,7 +179,9 @@ export default function HomePage() {
                                             <p className="text-lg font-bold"><IndianRupee className="inline h-4 w-4 -mt-1"/>{vehicle.price}</p>
                                             <p className="text-xs text-muted-foreground">/ day</p>
                                         </div>
-                                        <Button size="sm">Book Now</Button>
+                                        <Button asChild size="sm">
+                                            <Link href={`/vehicles/${vehicle.id}`}>Book Now</Link>
+                                        </Button>
                                     </div>
                                 </CardContent>
                             </div>

@@ -1,3 +1,4 @@
+
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -94,7 +95,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="bg-background text-foreground min-h-screen font-body flex flex-col max-w-sm mx-auto dark">
+    <div className="bg-background text-foreground min-h-screen font-body flex flex-col max-w-sm mx-auto">
       <header className="p-4 flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ChevronLeft />

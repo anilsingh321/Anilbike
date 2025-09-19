@@ -31,8 +31,6 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 
-const ADMIN_EMAIL = 'siganil456@gmail.com';
-
 const menuItems = [
   {
     href: '/admin/dashboard',
@@ -78,7 +76,7 @@ export default function AdminLayout({
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
+      if (!currentUser) {
         router.push('/');
       } else {
         setUser(currentUser);

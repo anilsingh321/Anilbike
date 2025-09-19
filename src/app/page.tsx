@@ -20,8 +20,6 @@ import { RideEaseLogo } from '@/components/ui/rideease-logo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Eye, EyeOff } from 'lucide-react';
 
-const ADMIN_EMAIL = "siganil456@gmail.com";
-
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
       <svg
@@ -60,20 +58,14 @@ export default function WelcomePage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleRedirect = (user: User | null) => {
-    if (user) {
-      if (user.email === ADMIN_EMAIL) {
-        router.push('/admin/dashboard');
-      } else {
-        router.push('/home');
-      }
-    } else {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, handleRedirect);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        router.push('/home');
+      } else {
+        setLoading(false);
+      }
+    });
     return () => unsubscribe();
   }, [router]);
 
@@ -90,7 +82,8 @@ export default function WelcomePage() {
       // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: isSignUp ? 'Sign up failed' : 'Login failed', description: error.message });
-      setAuthInProgress(false);
+    } finally {
+        setAuthInProgress(false);
     }
   };
   
@@ -103,7 +96,8 @@ export default function WelcomePage() {
       // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Google sign-in failed', description: error.message });
-      setAuthInProgress(false);
+    } finally {
+        setAuthInProgress(false);
     }
   };
 

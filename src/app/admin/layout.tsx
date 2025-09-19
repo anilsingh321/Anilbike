@@ -64,6 +64,8 @@ const menuItems = [
   },
 ];
 
+const ADMIN_EMAIL = 'siganil456@gmail.com';
+
 export default function AdminLayout({
   children,
 }: {
@@ -76,7 +78,7 @@ export default function AdminLayout({
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
+      if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
         router.push('/');
       } else {
         setUser(currentUser);
@@ -114,7 +116,7 @@ export default function AdminLayout({
               <SidebarMenuItem key={item.label}>
                 <Link href={item.href} legacyBehavior passHref>
                   <SidebarMenuButton
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href)}
                     tooltip={{
                       children: item.label,
                     }}

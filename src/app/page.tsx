@@ -49,6 +49,8 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     );
   }
 
+const ADMIN_EMAIL = 'siganil456@gmail.com';
+
 export default function WelcomePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -61,7 +63,11 @@ export default function WelcomePage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        router.push('/home');
+        if (user.email === ADMIN_EMAIL) {
+          router.push('/admin/dashboard');
+        } else {
+          router.push('/home');
+        }
       } else {
         setLoading(false);
       }

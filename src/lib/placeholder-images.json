@@ -1,9 +1,10 @@
+
 {
   "placeholderImages": [
     {
       "id": "admin-avatar",
       "description": "Avatar for the admin user",
-      "imageUrl": "https://picsum.photos/seed/admin/32/32",
+      "imageUrl": "https://i.pravatar.cc/150?u=admin",
       "imageHint": "person face"
     },
     {

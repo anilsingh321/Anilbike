@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChevronLeft, ChevronRight, Home, Calendar, User, HelpCircle, Wallet } from 'lucide-react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { demoBookings, Booking } from '@/lib/data';
+import { subscribeToUserBookings, Booking } from '@/services/booking-service';
 
 const navItems = [
     { icon: <Home />, label: 'Home', href: '/home' },
@@ -36,18 +36,25 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        // In a real app, you would fetch user's bookings here.
-        setBookings(demoBookings);
+        setLoading(false);
       } else {
         router.push('/');
+        setLoading(false);
       }
-      setLoading(false);
     });
-    return () => unsubscribe();
+
+    return () => unsubscribeAuth();
   }, [router]);
+  
+  useEffect(() => {
+    if (user) {
+        const unsubscribeBookings = subscribeToUserBookings(user.uid, setBookings);
+        return () => unsubscribeBookings();
+    }
+  }, [user]);
 
   const filterBookings = (statuses: string[]) => bookings.filter(b => statuses.includes(b.status));
 
@@ -107,7 +114,7 @@ export default function BookingsPage() {
 
 const BookingList = ({ bookings }: { bookings: Booking[] }) => {
     if (bookings.length === 0) {
-        return <p className="text-muted-foreground text-center py-10">No bookings found.</p>
+        return <p className="text-muted-foreground text-center py-10">No bookings found in this category.</p>
     }
 
     return (
@@ -139,3 +146,5 @@ const BookingList = ({ bookings }: { bookings: Booking[] }) => {
         </div>
     )
 }
+
+    

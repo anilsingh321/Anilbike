@@ -21,6 +21,7 @@ import { Calendar as CalendarPicker } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { getVehicleById, Vehicle } from '@/services/vehicle-service';
+import { addBooking, BookingData } from '@/services/booking-service';
 
 
 const navItems = [
@@ -71,6 +72,9 @@ export default function BookingFormPage() {
     resolver: zodResolver(
       step === 1 ? personalDetailsSchema : step === 2 ? kycSchema : paymentSchema
     ),
+    defaultValues: {
+        pickupDate: new Date(),
+    }
   });
 
   useEffect(() => {
@@ -89,7 +93,6 @@ export default function BookingFormPage() {
             if (v) {
               setVehicle(v);
             } else {
-              // Handle vehicle not found, maybe redirect
               toast({ variant: 'destructive', title: 'Error', description: 'Vehicle not found.' });
               router.push('/home');
             }
@@ -125,14 +128,35 @@ export default function BookingFormPage() {
     setStep(s => s - 1);
   }
 
-  const confirmBooking = (data: any) => {
+  const confirmBooking = async (data: any) => {
+    if (!user || !vehicle) {
+        toast({ variant: 'destructive', title: 'Error', description: 'User or vehicle not found.' });
+        return;
+    }
     const finalDetails = {...bookingDetails, ...data, aadhaarFront, aadhaarBack};
-    console.log('Final Booking Details:', finalDetails);
-    toast({
-        title: "Booking Confirmed!",
-        description: `Your booking for ${vehicle?.name} has been successful.`
-    });
-    router.push('/booking');
+    
+    const newBooking: BookingData = {
+        userId: user.uid,
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        vehicleImage: vehicle.imageUrl,
+        vehicleImageHint: vehicle.imageHint,
+        pickupDate: (finalDetails.pickupDate as Date).toISOString(),
+        status: 'On Review',
+        paymentMethod: finalDetails.method as string,
+        totalAmount: vehicle.price,
+    };
+    
+    try {
+        await addBooking(user.uid, newBooking);
+        toast({
+            title: "Booking Confirmed!",
+            description: `Your booking for ${vehicle?.name} is now under review.`
+        });
+        router.push('/booking');
+    } catch (error) {
+        toast({ variant: 'destructive', title: 'Booking Failed', description: 'Could not save your booking. Please try again.' });
+    }
   };
 
   const onSubmit = step === 1 ? nextStep : step === 2 ? nextStep : confirmBooking;
@@ -386,3 +410,5 @@ const PaymentForm = ({ vehicle }: { vehicle: Vehicle }) => {
         </div>
     )
 };
+
+    

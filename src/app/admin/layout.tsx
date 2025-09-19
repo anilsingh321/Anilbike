@@ -105,17 +105,18 @@ export default function AdminLayout({
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.label}>
-                <Link href={item.href} legacyBehavior passHref>
-                  <SidebarMenuButton
+                <SidebarMenuButton
+                    asChild
                     isActive={pathname.startsWith(item.href)}
                     tooltip={{
                       children: item.label,
                     }}
                   >
+                  <Link href={item.href}>
                     <item.icon />
                     <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -123,12 +124,12 @@ export default function AdminLayout({
         <SidebarFooter>
            <SidebarMenu>
              <SidebarMenuItem>
-                <Link href="#" legacyBehavior passHref>
-                  <SidebarMenuButton>
+                <SidebarMenuButton asChild>
+                  <Link href="#">
                     <Settings />
                     <span>Settings</span>
-                  </SidebarMenuButton>
-                </Link>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>

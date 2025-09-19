@@ -243,16 +243,16 @@ export default function ProfilePage() {
       <footer className="fixed bottom-0 left-0 right-0 bg-card border-t max-w-sm mx-auto">
         <div className="flex justify-around items-center h-16">
           {navItems.map((item) => (
-            <Link key={item.label} href={item.href} legacyBehavior>
-              <a
-                className="flex flex-col h-auto p-1 items-center justify-center gap-1 text-muted-foreground data-[active=true]:text-primary"
-                data-active={item.active}
-              >
-                {React.cloneElement(item.icon, {
-                  className: item.active ? 'text-primary' : '',
-                })}
-                <span className="text-xs">{item.label}</span>
-              </a>
+            <Link
+              key={item.label}
+              href={item.href}
+              className="flex flex-col h-auto p-1 items-center justify-center gap-1 text-muted-foreground data-[active=true]:text-primary"
+              data-active={item.active}
+            >
+              {React.cloneElement(item.icon, {
+                className: item.active ? 'text-primary' : '',
+              })}
+              <span className="text-xs">{item.label}</span>
             </Link>
           ))}
         </div>

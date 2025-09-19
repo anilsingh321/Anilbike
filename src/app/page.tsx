@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -43,27 +44,30 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
         />
         <path
           fill="#1976D2"
-          d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C39.712,35.638,44,29.883,44,24C44,22.659,43.862,21.35,43.611,20.083z"
+          d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C42.022,35.786,44,30.338,44,24C44,22.659,43.862,21.35,43.611,20.083z"
         />
       </svg>
     );
-  }
+}
 
 const ADMIN_EMAIL = 'siganil456@gmail.com';
 
-export default function WelcomePage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [authInProgress, setAuthInProgress] = useState(false);
-  const [passwordVisible, setPasswordVisible] = useState(false);
+export default function AuthPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [authInProgress, setAuthInProgress] = useState(false);
+  
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        if (user.email === ADMIN_EMAIL) {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        if (currentUser.email === ADMIN_EMAIL) {
           router.push('/admin/dashboard');
         } else {
           router.push('/home');
@@ -72,6 +76,7 @@ export default function WelcomePage() {
         setLoading(false);
       }
     });
+
     return () => unsubscribe();
   }, [router]);
 
@@ -80,15 +85,13 @@ export default function WelcomePage() {
     try {
       if (isSignUp) {
         await createUserWithEmailAndPassword(auth, email, password);
-        toast({ title: 'Sign up successful!', description: 'Redirecting...' });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
-        toast({ title: 'Login successful!', description: 'Redirecting...' });
       }
+      // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: isSignUp ? 'Sign up failed' : 'Login failed', description: error.message });
-    } finally {
-        setAuthInProgress(false);
+      setAuthInProgress(false);
     }
   };
   
@@ -97,103 +100,87 @@ export default function WelcomePage() {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
-      toast({ title: 'Google sign-in successful!', description: 'Redirecting...' });
+      // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Google sign-in failed', description: error.message });
-    } finally {
-        setAuthInProgress(false);
+      setAuthInProgress(false);
     }
   };
 
-
   if (loading) {
-    return (
-        <div className="flex items-center justify-center min-h-screen">
-          <p>Loading...</p>
-        </div>
-    );
+      return <div className="flex h-screen items-center justify-center">Loading...</div>;
+  }
+  
+  if (user) {
+    return null; // Don't render anything while redirecting
   }
 
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-6 max-w-sm mx-auto">
-      <div className="w-full">
-        <div className="flex flex-col items-center text-center mb-10">
-            <RideEaseLogo className="h-20 w-20 mb-4"/>
-            <h1 className="text-3xl font-bold font-headline">Welcome Back!</h1>
-            <p className="text-muted-foreground">Sign in to continue your journey</p>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center">
+          <RideEaseLogo className="h-16 w-16 mb-4" />
+          <h1 className="text-3xl font-bold text-center font-headline">Welcome to RideEase</h1>
+          <p className="text-muted-foreground text-center">Your ride, your way. Let's get started.</p>
         </div>
 
-        <Tabs defaultValue="email" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="email">Email</TabsTrigger>
-            <TabsTrigger value="phone" disabled>Phone</TabsTrigger>
-          </TabsList>
-          <TabsContent value="email">
-            <div className="space-y-4">
-              <div className="space-y-2 text-left">
-                <Label htmlFor="email">Email Address</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="Enter your email" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-card border-border"
-                />
-              </div>
-              <div className="space-y-2 text-left relative">
-                <Label htmlFor="password">Password</Label>
-                <Input 
-                  id="password" 
-                  type={passwordVisible ? 'text' : 'password'}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-card border-border pr-10"
-                />
-                <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="absolute right-1 top-7 h-8 w-8 text-muted-foreground"
-                    onClick={() => setPasswordVisible(!passwordVisible)}
-                >
-                    {passwordVisible ? <EyeOff size={20}/> : <Eye size={20}/>}
-                </Button>
-              </div>
-              <div className='text-right'>
-                <Link href="#" className="text-sm text-primary hover:underline">
-                    Forgot Password?
-                </Link>
-              </div>
-            </div>
-          </TabsContent>
+        <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            </TabsList>
+            <TabsContent value="login">
+                <div className="space-y-4 pt-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="login-email">Email Address</Label>
+                        <Input id="login-email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={authInProgress} />
+                    </div>
+                    <div className="space-y-2 relative">
+                        <Label htmlFor="login-password">Password</Label>
+                        <Input id="login-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={authInProgress} />
+                        <Button variant="ghost" size="icon" className="absolute right-1 bottom-1 h-7 w-7" onClick={() => setShowPassword(!showPassword)}>
+                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                    </div>
+                    <Button onClick={() => handleEmailPasswordAuth(false)} disabled={authInProgress || !email || !password} className="w-full">
+                      {authInProgress ? 'Logging In...' : 'Login'}
+                    </Button>
+                </div>
+            </TabsContent>
+             <TabsContent value="signup">
+                 <div className="space-y-4 pt-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="signup-email">Email Address</Label>
+                        <Input id="signup-email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={authInProgress} />
+                    </div>
+                    <div className="space-y-2 relative">
+                        <Label htmlFor="signup-password">Password</Label>
+                        <Input id="signup-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={authInProgress} />
+                         <Button variant="ghost" size="icon" className="absolute right-1 bottom-1 h-7 w-7" onClick={() => setShowPassword(!showPassword)}>
+                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                    </div>
+                    <Button onClick={() => handleEmailPasswordAuth(true)} disabled={authInProgress || !email || !password} className="w-full">
+                       {authInProgress ? 'Signing Up...' : 'Sign Up'}
+                    </Button>
+                </div>
+            </TabsContent>
         </Tabs>
-        
-        <div className="mt-6 space-y-4">
-            <Button onClick={() => handleEmailPasswordAuth(false)} size="lg" className="w-full text-lg h-12" disabled={!email || !password || authInProgress}>
-                {authInProgress ? 'Logging in...' : 'Login'}
-            </Button>
 
-            <div className="relative flex items-center justify-center text-sm my-6">
-                <div className="flex-grow border-t border-border"></div>
-                <span className="flex-shrink mx-4 text-muted-foreground">Or continue with</span>
-                <div className="flex-grow border-t border-border"></div>
-            </div>
-
-            <Button onClick={handleGoogleSignIn} size="lg" variant="outline" className="w-full text-base h-12 flex items-center gap-2" disabled={authInProgress}>
-                <GoogleIcon />
-                {authInProgress ? 'Signing in...' : 'Continue with Google'}
-            </Button>
-
-            <p className="mt-6 text-center text-sm text-muted-foreground">
-                Don't have an account?{' '}
-                <Button variant="link" className="p-0 h-auto" onClick={() => handleEmailPasswordAuth(true)} disabled={authInProgress}>
-                    {authInProgress ? 'Signing up...' : 'Sign up'}
-                </Button>
-            </p>
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+          </div>
         </div>
 
+        <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={authInProgress}>
+          <GoogleIcon className="mr-2 h-5 w-5" />
+          Google
+        </Button>
       </div>
     </div>
   );

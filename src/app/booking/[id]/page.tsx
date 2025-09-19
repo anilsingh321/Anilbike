@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -22,6 +21,7 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { getVehicleById, Vehicle } from '@/services/vehicle-service';
 import { addBooking, BookingData } from '@/services/booking-service';
+import { upsertUser } from '@/services/user-service';
 
 
 const navItems = [
@@ -149,6 +149,20 @@ export default function BookingFormPage() {
     
     try {
         await addBooking(user.uid, newBooking);
+
+        // Create or update user profile for admin panel
+        await upsertUser(user.uid, {
+            id: user.uid,
+            name: finalDetails.name as string,
+            email: finalDetails.email as string,
+            photoURL: user.photoURL,
+            kycStatus: 'Pending',
+            status: 'Active',
+            // In a real app, you would upload these files to storage and save the URLs
+            aadhaarFrontUrl: 'placeholder/url/front.jpg',
+            aadhaarBackUrl: 'placeholder/url/back.jpg',
+        });
+
         toast({
             title: "Booking Confirmed!",
             description: `Your booking for ${vehicle?.name} is now under review.`
@@ -410,5 +424,3 @@ const PaymentForm = ({ vehicle }: { vehicle: Vehicle }) => {
         </div>
     )
 };
-
-    

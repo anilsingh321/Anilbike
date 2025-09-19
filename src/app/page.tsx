@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -82,11 +81,6 @@ export default function WelcomePage() {
     setAuthInProgress(true);
     try {
       if (isSignUp) {
-        if (email === ADMIN_EMAIL) {
-            toast({ variant: 'destructive', title: 'Sign up failed', description: 'This email is reserved for administration.' });
-            setAuthInProgress(false);
-            return;
-        }
         await createUserWithEmailAndPassword(auth, email, password);
         toast({ title: 'Sign up successful!', description: 'Redirecting...' });
       } else {
@@ -200,7 +194,7 @@ export default function WelcomePage() {
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
                 Don't have an account?{' '}
-                <Button variant="link" className="p-0 h-auto" onClick={() => handleEmailPasswordAuth(true)} disabled={authInProgress || (email === ADMIN_EMAIL) }>
+                <Button variant="link" className="p-0 h-auto" onClick={() => handleEmailPasswordAuth(true)} disabled={authInProgress}>
                     {authInProgress ? 'Signing up...' : 'Sign up'}
                 </Button>
             </p>

@@ -1,4 +1,3 @@
-
 'use client';
 import {
   Card,
@@ -6,13 +5,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Bike, BookOpen, CircleUserRound, Banknote } from 'lucide-react';
+import { Car, BookOpen, CircleUserRound, Banknote } from 'lucide-react';
 
 const kpis = [
   {
     title: 'Vehicles',
     value: '24',
-    icon: <Bike className="h-6 w-6 text-primary" />,
+    icon: <Car className="h-6 w-6 text-primary" />,
     description: 'Total number of active vehicles',
   },
   {
@@ -37,9 +36,9 @@ const kpis = [
 
 export default function AdminDashboardPage() {
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 p-8 pt-6 bg-gray-50/50">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Overview</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (

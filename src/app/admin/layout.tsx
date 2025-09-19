@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
@@ -10,22 +11,17 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
   SidebarInset,
   SidebarFooter,
 } from '@/components/ui/sidebar';
 import {
   Home,
-  Bike,
   Book,
   Users,
-  Banknote,
-  FileText,
-  LogOut,
-  User,
+  Settings,
+  Car,
+  DollarSign
 } from 'lucide-react';
-import { RideEaseLogo } from '@/components/ui/rideease-logo';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -33,13 +29,8 @@ import { Button } from '@/components/ui/button';
 const menuItems = [
   {
     href: '/admin/dashboard',
-    label: 'Overview',
+    label: 'Dashboard',
     icon: Home,
-  },
-  {
-    href: '/admin/vehicles',
-    label: 'Vehicles',
-    icon: Bike,
   },
   {
     href: '/admin/bookings',
@@ -47,19 +38,19 @@ const menuItems = [
     icon: Book,
   },
   {
+    href: '/admin/vehicles',
+    label: 'Vehicles',
+    icon: Car,
+  },
+  {
     href: '/admin/users',
     label: 'Users',
     icon: Users,
   },
   {
-    href: '/admin/finance',
-    label: 'Finance',
-    icon: Banknote,
-  },
-  {
-    href: '/admin/reports',
-    label: 'Reports',
-    icon: FileText,
+    href: '/admin/finances',
+    label: 'Finances',
+    icon: DollarSign,
   },
 ];
 
@@ -73,13 +64,11 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [loading, setLoading] = React.useState(true);
-  const [user, setUser] = React.useState<any>(null);
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         if(currentUser.email === ADMIN_EMAIL) {
-          setUser(currentUser);
           setLoading(false);
         } else {
           router.push('/home'); // Redirect non-admins
@@ -109,8 +98,7 @@ export default function AdminLayout({
       <Sidebar>
         <SidebarHeader className="border-b border-sidebar-border">
           <div className="flex items-center gap-2">
-            <RideEaseLogo className="h-8 w-8" />
-            <span className="text-lg font-semibold">RideEase Admin</span>
+            <span className="text-xl font-semibold">Admin Panel</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -133,22 +121,16 @@ export default function AdminLayout({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <div className="flex items-center justify-between border-t border-sidebar-border p-2">
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.photoURL || ''} alt="Admin" />
-                <AvatarFallback>A</AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col text-xs">
-                <span className="font-semibold">{user?.displayName || 'Admin User'}</span>
-                <span className="text-muted-foreground">{user?.email}</span>
-              </div>
-            </div>
-
-            <Button variant="ghost" size="icon" onClick={handleSignOut} title="Sign Out">
-              <LogOut size={16} />
-            </Button>
-          </div>
+           <SidebarMenu>
+             <SidebarMenuItem>
+                <Link href="#" legacyBehavior passHref>
+                  <SidebarMenuButton>
+                    <Settings />
+                    <span>Settings</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>{children}</SidebarInset>

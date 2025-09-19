@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { demoVehicles, Vehicle } from '@/lib/data';
+import { Vehicle, subscribeToVehicles } from '@/services/vehicle-service';
 
 const categories = [
   { name: "All", icon: <Bike className="size-6" /> },
@@ -37,7 +37,7 @@ const navItems = [
 
 
 export default function HomePage() {
-  const [allVehicles, setAllVehicles] = useState<Vehicle[]>(demoVehicles);
+  const [allVehicles, setAllVehicles] = useState<Vehicle[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -45,7 +45,7 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
       } else {
@@ -54,7 +54,12 @@ export default function HomePage() {
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    const unsubscribeVehicles = subscribeToVehicles(setAllVehicles);
+
+    return () => {
+      unsubscribeAuth();
+      unsubscribeVehicles();
+    };
   }, [router]);
 
   const filteredVehicles = allVehicles.filter(vehicle => {
@@ -62,6 +67,16 @@ export default function HomePage() {
     const searchMatch = vehicle.name.toLowerCase().includes(searchTerm.toLowerCase());
     return categoryMatch && searchMatch;
   });
+
+  const getTopRatedCount = () => {
+    return allVehicles.filter(v => v.rating >= 4.5).length;
+  }
+
+  const getStartingPrice = () => {
+    if (allVehicles.length === 0) return 0;
+    return Math.min(...allVehicles.map(v => v.price));
+  }
+
 
   if (loading) {
     return (
@@ -135,16 +150,26 @@ export default function HomePage() {
         </div>
 
          <div className="grid grid-cols-3 gap-4">
-            {stats.map((stat) => (
-              <Card key={stat.label} className="p-4 flex flex-col items-center justify-center rounded-xl shadow-sm bg-card">
-                <div className="flex items-center">
-                  {stat.isPrice && <IndianRupee className="h-5 w-5" />}
-                  <p className="text-2xl font-bold">{stat.label === 'Available Now' ? filteredVehicles.length : stat.value}</p>
-                  {!stat.isPrice && stat.label === "Top Rated" && <Star className="h-4 w-4 ml-1 text-yellow-400 fill-yellow-400" />}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1 text-center">{stat.label}</p>
-              </Card>
-            ))}
+            <Card className="p-4 flex flex-col items-center justify-center rounded-xl shadow-sm bg-card">
+              <div className="flex items-center">
+                <p className="text-2xl font-bold">{filteredVehicles.length}</p>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 text-center">Available Now</p>
+            </Card>
+             <Card className="p-4 flex flex-col items-center justify-center rounded-xl shadow-sm bg-card">
+              <div className="flex items-center">
+                <p className="text-2xl font-bold">{getTopRatedCount()}</p>
+                <Star className="h-4 w-4 ml-1 text-yellow-400 fill-yellow-400" />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 text-center">Top Rated</p>
+            </Card>
+             <Card className="p-4 flex flex-col items-center justify-center rounded-xl shadow-sm bg-card">
+              <div className="flex items-center">
+                 <IndianRupee className="h-5 w-5" />
+                <p className="text-2xl font-bold">{getStartingPrice()}</p>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 text-center">Starting From</p>
+            </Card>
         </div>
 
         <div>

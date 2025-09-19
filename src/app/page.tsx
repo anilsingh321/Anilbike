@@ -85,7 +85,6 @@ export default function WelcomePage() {
         await signInWithEmailAndPassword(auth, email, password);
         toast({ title: 'Login successful!', description: 'Redirecting...' });
       }
-      // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: isSignUp ? 'Sign up failed' : 'Login failed', description: error.message });
     } finally {
@@ -99,7 +98,6 @@ export default function WelcomePage() {
     try {
       await signInWithPopup(auth, provider);
       toast({ title: 'Google sign-in successful!', description: 'Redirecting...' });
-      // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Google sign-in failed', description: error.message });
     } finally {

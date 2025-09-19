@@ -78,12 +78,16 @@ export default function AdminLayout({
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
-        router.push('/');
+      if (currentUser) {
+        if(currentUser.email === ADMIN_EMAIL) {
+          setUser(currentUser);
+        } else {
+          router.push('/home'); // Redirect non-admins
+        }
       } else {
-        setUser(currentUser);
-        setLoading(false);
+        router.push('/'); // Redirect unauthenticated users
       }
+      setLoading(false);
     });
     return () => unsubscribe();
   }, [router]);

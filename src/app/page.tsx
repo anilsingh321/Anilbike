@@ -15,10 +15,13 @@ import {
   onAuthStateChanged,
   GoogleAuthProvider,
   signInWithPopup,
+  User,
 } from 'firebase/auth';
 import { RideEaseLogo } from '@/components/ui/rideease-logo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Eye, EyeOff } from 'lucide-react';
+
+const ADMIN_EMAIL = "siganil456@gmail.com";
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -58,15 +61,20 @@ export default function WelcomePage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        router.push('/home');
+  const handleRedirect = (user: User | null) => {
+    if (user) {
+      if (user.email === ADMIN_EMAIL) {
+        router.push('/admin/dashboard');
       } else {
-        setLoading(false);
+        router.push('/home');
       }
-    });
+    } else {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, handleRedirect);
     return () => unsubscribe();
   }, [router]);
 
@@ -74,11 +82,16 @@ export default function WelcomePage() {
     setAuthInProgress(true);
     try {
       if (isSignUp) {
+        if (email === ADMIN_EMAIL) {
+            toast({ variant: 'destructive', title: 'Sign up failed', description: 'This email is reserved for administration.' });
+            setAuthInProgress(false);
+            return;
+        }
         await createUserWithEmailAndPassword(auth, email, password);
-        toast({ title: 'Sign up successful!', description: 'Redirecting to home page...' });
+        toast({ title: 'Sign up successful!', description: 'Redirecting...' });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
-        toast({ title: 'Login successful!', description: 'Redirecting to home page...' });
+        toast({ title: 'Login successful!', description: 'Redirecting...' });
       }
       // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
@@ -91,8 +104,12 @@ export default function WelcomePage() {
     setAuthInProgress(true);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
-      toast({ title: 'Google sign-in successful!', description: 'Redirecting to home page...' });
+      const result = await signInWithPopup(auth, provider);
+      if (result.user.email === ADMIN_EMAIL) {
+          toast({ title: 'Admin Google sign-in successful!', description: 'Redirecting to dashboard...' });
+      } else {
+         toast({ title: 'Google sign-in successful!', description: 'Redirecting to home page...' });
+      }
       // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Google sign-in failed', description: error.message });
@@ -183,7 +200,7 @@ export default function WelcomePage() {
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
                 Don't have an account?{' '}
-                <Button variant="link" className="p-0 h-auto" onClick={() => handleEmailPasswordAuth(true)} disabled={authInProgress}>
+                <Button variant="link" className="p-0 h-auto" onClick={() => handleEmailPasswordAuth(true)} disabled={authInProgress || (email === ADMIN_EMAIL) }>
                     {authInProgress ? 'Signing up...' : 'Sign up'}
                 </Button>
             </p>

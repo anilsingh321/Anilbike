@@ -142,7 +142,7 @@ export default function VehiclesPage() {
                 </div>
                  <div className="grid grid-cols-4 items-center gap-4">
                      <div className="col-start-2 col-span-3">
-                        <p className="text-xs text-muted-foreground">Image upload is a placeholder. Please provide a URL.</p>
+                        <p className="text-xs text-muted-foreground">If no URL is provided, a placeholder will be used.</p>
                      </div>
                  </div>
               </div>

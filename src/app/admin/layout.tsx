@@ -1,4 +1,3 @@
-
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
@@ -64,7 +63,7 @@ const menuItems = [
   },
 ];
 
-const ADMIN_EMAIL = 'siganil456@gmail.com';
+const ADMIN_EMAIL = 'singsatya909@gmail.com';
 
 export default function AdminLayout({
   children,

@@ -98,12 +98,8 @@ export default function WelcomePage() {
     setAuthInProgress(true);
     const provider = new GoogleAuthProvider();
     try {
-      const result = await signInWithPopup(auth, provider);
-      if (result.user.email === ADMIN_EMAIL) {
-          toast({ title: 'Admin Google sign-in successful!', description: 'Redirecting to dashboard...' });
-      } else {
-         toast({ title: 'Google sign-in successful!', description: 'Redirecting to home page...' });
-      }
+      await signInWithPopup(auth, provider);
+      toast({ title: 'Google sign-in successful!', description: 'Redirecting...' });
       // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Google sign-in failed', description: error.message });

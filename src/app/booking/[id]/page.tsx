@@ -16,11 +16,11 @@ import Link from 'next/link';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { demoVehicles, Vehicle } from '@/lib/data';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar as CalendarPicker } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { getVehicleById, Vehicle } from '@/services/vehicle-service';
 
 
 const navItems = [
@@ -82,16 +82,27 @@ export default function BookingFormPage() {
             email: currentUser.email || '',
             phone: currentUser.phoneNumber || '',
         });
-        const foundVehicle = demoVehicles.find(v => v.id === id);
-        if (foundVehicle) setVehicle(foundVehicle);
+        
+        const vehicleId = Array.isArray(id) ? id[0] : id;
+        getVehicleById(vehicleId)
+          .then(v => {
+            if (v) {
+              setVehicle(v);
+            } else {
+              // Handle vehicle not found, maybe redirect
+              toast({ variant: 'destructive', title: 'Error', description: 'Vehicle not found.' });
+              router.push('/home');
+            }
+          })
+          .finally(() => setLoading(false));
 
       } else {
         router.push('/');
+        setLoading(false);
       }
-      setLoading(false);
     });
     return () => unsubscribe();
-  }, [router, id, methods]);
+  }, [router, id, methods, toast]);
   
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, side: 'front' | 'back') => {
     if (e.target.files && e.target.files[0]) {
@@ -182,10 +193,9 @@ export default function BookingFormPage() {
               key={item.label}
               href={item.href}
               className="flex flex-col h-auto p-1 items-center justify-center gap-1 text-muted-foreground data-[active=true]:text-primary"
-              data-active={item.active}
             >
               {React.cloneElement(item.icon, {
-                className: item.active ? 'text-primary' : '',
+                className: '',
               })}
               <span className="text-xs">{item.label}</span>
             </Link>

@@ -6,11 +6,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { demoVehicles, Vehicle } from '@/lib/data';
 import { ChevronLeft, Star, CheckCircle, IndianRupee, Home, Calendar, User, HelpCircle, Wallet } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { getVehicleById, Vehicle } from '@/services/vehicle-service';
+import { useToast } from '@/hooks/use-toast';
 
 const navItems = [
     { icon: <Home />, label: 'Home', href: '/home' },
@@ -24,7 +25,7 @@ export default function VehicleDetailsPage() {
   const router = useRouter();
   const params = useParams();
   const { id } = params;
-  const pathname = router.pathname;
+  const { toast } = useToast();
 
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [loading, setLoading] = useState(true);
@@ -36,16 +37,22 @@ export default function VehicleDetailsPage() {
         router.push('/');
       } else {
         setUser(currentUser);
-        const foundVehicle = demoVehicles.find(v => v.id === id);
-        if (foundVehicle) {
-          setVehicle(foundVehicle);
-        }
+        const vehicleId = Array.isArray(id) ? id[0] : id;
+        getVehicleById(vehicleId)
+            .then(v => {
+                if (v) {
+                    setVehicle(v);
+                } else {
+                    toast({ variant: 'destructive', title: 'Error', description: 'Vehicle not found.' });
+                    router.push('/home');
+                }
+            })
+            .finally(() => setLoading(false));
       }
-      setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [id, router]);
+  }, [id, router, toast]);
 
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
@@ -144,10 +151,9 @@ export default function VehicleDetailsPage() {
               key={item.label}
               href={item.href}
               className="flex flex-col h-auto p-1 items-center justify-center gap-1 text-muted-foreground data-[active=true]:text-primary"
-              data-active={pathname === item.href}
             >
               {React.cloneElement(item.icon, {
-                className: pathname === item.href ? 'text-primary' : '',
+                className: '',
               })}
               <span className="text-xs">{item.label}</span>
             </Link>

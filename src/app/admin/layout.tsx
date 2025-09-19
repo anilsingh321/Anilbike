@@ -81,13 +81,13 @@ export default function AdminLayout({
       if (currentUser) {
         if(currentUser.email === ADMIN_EMAIL) {
           setUser(currentUser);
+          setLoading(false);
         } else {
           router.push('/home'); // Redirect non-admins
         }
       } else {
         router.push('/'); // Redirect unauthenticated users
       }
-      setLoading(false);
     });
     return () => unsubscribe();
   }, [router]);
